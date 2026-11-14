@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>analytics · fitness.xingshuwen.com</title>
+<style>
+  :root { --ink:#111; --ink2:#3d3d3d; --ink3:#787878; --paper:#fff; --paper2:#f7f7f7; --paper3:#ebebeb; --accent:#1e40af; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--paper2); padding: 2rem 1.25rem; line-height: 1.5; }
+  .container { max-width: 960px; margin: 0 auto; }
+  header { margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--paper3); }
+  h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: var(--ink3); font-size: 0.875rem; margin-top: 0.25rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+  .stat { background: var(--paper); padding: 1rem 1.25rem; border-radius: 8px; border: 1px solid var(--paper3); }
+  .stat__n { font-size: 1.75rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stat__l { font-size: 0.75rem; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.25rem; }
+  .cta { display: inline-block; background: var(--ink); color: var(--paper); padding: 0.6rem 1.25rem; border-radius: 999px; text-decoration: none; font-weight: 600; margin: 0.5rem 0.5rem 0 0; }
+  .cta--ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .note { color: var(--ink3); font-size: 0.8rem; margin-top: 1.5rem; padding: 0.75rem 1rem; background: var(--paper); border-radius: 6px; border: 1px solid var(--paper3); }
+  .links { margin: 1rem 0 0.5rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>analytics.xingshuwen.com</h1>
+    <p class="sub">fitness.xingshuwen.com · Nginx 日志统计 · 每日 00:05 刷新</p>
+  </header>
+
+  <div class="stats" id="stats">
+    <div class="stat"><div class="stat__n" id="t">—</div><div class="stat__l">总请求(累计)</div></div>
+    <div class="stat"><div class="stat__n" id="u">—</div><div class="stat__l">唯一访客(累计)</div></div>
+    <div class="stat"><div class="stat__n" id="b">—</div><div class="stat__l">总流量(累计)</div></div>
+  </div>
+
+  <div class="links">
+    <a class="cta" href="dashboard.html">查看中文数据看板 →</a>
+    <a class="cta cta--ghost" href="reports/fitness.html">完整 GoAccess 报告</a>
+    <a class="cta cta--ghost" href="https://fitness.xingshuwen.com/" target="_blank">打开健身站 →</a>
+  </div>
+
+  <p class="note">
+    数据来源:Nginx access.log · GoAccess 解析 · 仅统计 fitness.xingshuwen.com 域名<br>
+    指标基于日志请求行;独立访客以 IP 估算(未启用 cookie 跟踪)<br>
+    更新:每日 00:05 cron 任务自动重生
+  </p>
+</div>
+
+<script>
+fetch('reports/summary.json').then((r) => r.json()).then((d) => {
+  document.getElementById('t').textContent = (d.total || 0).toLocaleString();
+  document.getElementById('u').textContent = (d.unique || 0).toLocaleString();
+  const mb = ((d.bytes || 0) / 1048576).toFixed(1);
+  document.getElementById('b').textContent = mb + ' MB';
+}).catch(() => {});
+</script>
+</body>
+</html>

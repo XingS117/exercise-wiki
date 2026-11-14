@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="fitness.xingshuwen.com 的访问与网站健康概览">
+  <title>Fitness 流量看板</title>
+  <link rel="stylesheet" href="analytics-dashboard.css">
+</head>
+<body>
+  <main class="dashboard-shell">
+    <header class="topbar">
+      <div class="brand">
+        <p class="eyebrow">网站分析</p>
+        <h1>Fitness <span>流量看板</span></h1>
+        <a href="https://fitness.xingshuwen.com/" target="_blank" rel="noreferrer">fitness.xingshuwen.com</a>
+      </div>
+      <div class="controls">
+        <label class="range-control" for="range">
+          <span>时间范围</span>
+          <select id="range">
+            <option value="24h">最近 24 小时</option>
+            <option value="7d" selected>最近 7 天</option>
+            <option value="30d">最近 30 天</option>
+            <option value="all">全部时间</option>
+          </select>
+        </label>
+        <p class="data-status" id="load-status" role="status" aria-live="polite"></p>
+        <p class="updated-at" id="updated-at">正在读取最近一次快照</p>
+      </div>
+    </header>
+
+    <section class="health-strip" id="health-strip" hidden aria-live="polite">
+      <div>
+        <p class="health-strip__label">需要留意</p>
+        <strong id="health-message"></strong>
+      </div>
+      <p id="health-detail"></p>
+    </section>
+
+    <section class="metric-grid" id="kpis" aria-label="核心数据">
+      <article class="metric-card metric-card--loading"><span>正在读取核心数据</span></article>
+      <article class="metric-card metric-card--loading"><span>正在读取核心数据</span></article>
+      <article class="metric-card metric-card--loading"><span>正在读取核心数据</span></article>
+      <article class="metric-card metric-card--loading"><span>正在读取核心数据</span></article>
+    </section>
+
+    <section class="trend-panel" aria-labelledby="trend-title">
+      <div class="panel-heading">
+        <div>
+          <p class="section-label">访问走势</p>
+          <h2 id="trend-title">流量趋势</h2>
+        </div>
+        <div class="chart-key" aria-label="图例"><span class="chart-key__views">页面浏览</span><span class="chart-key__visitors">访客</span></div>
+      </div>
+      <div class="trend-chart" id="trend-chart">
+        <p class="empty-state">正在读取趋势数据。</p>
+        <div class="trend-tooltip" id="trend-tooltip" hidden></div>
+      </div>
+    </section>
+
+    <section class="insight-grid" aria-label="流量细分">
+      <article class="insight-panel">
+        <div class="panel-heading panel-heading--compact">
+          <div><p class="section-label">获客</p><h2>访问渠道</h2></div>
+          <p>按页面浏览</p>
+        </div>
+        <div id="channels"><p class="empty-state">正在读取渠道数据。</p></div>
+      </article>
+      <article class="insight-panel">
+        <div class="panel-heading panel-heading--compact">
+          <div><p class="section-label">内容</p><h2>热门动作</h2></div>
+          <p>按页面浏览</p>
+        </div>
+        <div id="content"><p class="empty-state">正在读取内容数据。</p></div>
+      </article>
+      <article class="insight-panel">
+        <div class="panel-heading panel-heading--compact">
+          <div><p class="section-label">环境</p><h2>访问设备</h2></div>
+          <p>按页面浏览</p>
+        </div>
+        <div id="devices"><p class="empty-state">正在读取设备数据。</p></div>
+      </article>
+    </section>
+
+    <footer>
+      <span>仅记录匿名访问事件，不包含图片、脚本等静态资源。</span>
+    </footer>
+  </main>
+  <script type="module" src="analytics-dashboard.js?v=20260907"></script>
+</body>
+</html>
