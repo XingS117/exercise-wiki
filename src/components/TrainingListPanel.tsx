@@ -228,22 +228,24 @@ export default function TrainingListPanel() {
 
       <aside
         className={'training-list' + (drawerOpen ? ' training-list--open' : '')}
-        aria-label="随身训练舱"
+        aria-label="今日跟练"
       >
         {drawerOpen && (
           <div className="training-list__panel">
             <div className="training-list__head">
               <div>
-                <p className="mono-label">PORTABLE WORKOUT POD</p>
-                <h2>随身训练舱 <span>{selected.length}</span></h2>
+                <p className="mono-label">TODAY&apos;S WORKOUT · TRACKER</p>
+                <h2>今日跟练 <span>{selected.length}</span></h2>
               </div>
               <button
                 type="button"
                 className="training-list__close"
                 onClick={requestCloseDrawer}
-                aria-label="关闭随身训练舱"
+                aria-label="关闭跟练面板"
               >
-                ×
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
@@ -252,7 +254,7 @@ export default function TrainingListPanel() {
                 <p>
                   {exitConfirmMode === 'leave-page'
                     ? `训练正在进行中（已打卡 ${doneSetsCount} 组），你确定退出吗？`
-                    : `当前训练正在进行中（已打卡 ${doneSetsCount} 组），确定要收起训练舱吗？`}
+                    : `当前训练正在进行中（已打卡 ${doneSetsCount} 组），确定要收起跟练面板吗？`}
                 </p>
                 <div className="exit-guard-banner__actions">
                   <button
@@ -655,7 +657,7 @@ export default function TrainingListPanel() {
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
             >
-              打开训练舱
+              开始跟练
             </button>
           </div>
         )}

@@ -53,9 +53,9 @@ try {
       await chestPolygon.click({ force: true })
     }
 
-    // 3. 进入指南页一键导入训练舱
+    // 3. 进入指南页一键导入跟练计划
     await page.goto(`${PREVIEW_URL}/guides/beginner-chest-workout`, { waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: /一键导入整套动作到训练舱/ }).click()
+    await page.getByRole('button', { name: /一键导入跟练计划/ }).click()
     await page.locator('.training-list__panel').waitFor({ state: 'visible' })
 
     // 4. 打卡一组触发组间休息倒计时
@@ -63,16 +63,16 @@ try {
     await page.locator('.rest-banner').waitFor({ state: 'visible' })
 
     // 5. 测试防误退出确认（训练进行中点关闭按钮）
-    await page.getByRole('button', { name: '关闭随身训练舱' }).click()
+    await page.getByRole('button', { name: '关闭跟练面板' }).click()
     await page.locator('.exit-guard-banner').waitFor({ state: 'visible' })
     await page.getByRole('button', { name: '确认收起' }).click()
     await page.locator('.training-list__panel').waitFor({ state: 'hidden' })
 
-    // 6. 打开训练舱查看配重与 1RM 工具
-    await page.getByRole('button', { name: '打开训练舱' }).click()
+    // 6. 打开跟练面板查看配重与 1RM 工具
+    await page.getByRole('button', { name: '开始跟练' }).click()
     await page.getByRole('tab', { name: '配重与1RM' }).click()
     await page.locator('.plate-visual__chips').waitFor({ state: 'visible' })
-    await page.getByRole('button', { name: '关闭随身训练舱' }).click()
+    await page.getByRole('button', { name: '关闭跟练面板' }).click()
     if (await page.locator('.exit-guard-banner').isVisible()) {
       await page.getByRole('button', { name: '确认收起' }).click()
     }

@@ -108,7 +108,7 @@ export default function ExercisePage(_props: { mode?: 'grid' | 'gallery' }) {
                 className="btn btn--cyan btn--sm"
                 onClick={() => openDrawer('workout')}
               >
-                去训练舱打卡
+                去跟练打卡
               </button>
             )}
           </div>

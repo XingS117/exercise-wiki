@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import exercises from '../data/exercises.json'
 import {
@@ -18,11 +18,42 @@ import type { Exercise } from '../lib/types'
 
 const DATA = exercises as Exercise[]
 const BY_ID = new Map(DATA.map((e) => [e.id, e]))
+const FAB_POS_KEY = 'xiaowen-fab-pos-v1'
 
 interface ChatMessage {
   role: 'coach' | 'user'
   text: string
   plan?: CoachPlanResult
+}
+
+interface FabPos {
+  x: number
+  y: number
+}
+
+function clampFabPos(pos: FabPos): FabPos {
+  if (typeof window === 'undefined') return pos
+  const maxX = Math.max(12, window.innerWidth - 148)
+  const maxY = Math.max(12, window.innerHeight - 64)
+  return {
+    x: Math.min(Math.max(12, pos.x), maxX),
+    y: Math.min(Math.max(12, pos.y), maxY),
+  }
+}
+
+function readFabPos(): FabPos | null {
+  try {
+    if (typeof window === 'undefined') return null
+    const raw = window.localStorage.getItem(FAB_POS_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<FabPos>
+    if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+      return clampFabPos({ x: parsed.x, y: parsed.y })
+    }
+    return null
+  } catch {
+    return null
+  }
 }
 
 export default function XiaowenCoach() {
@@ -32,10 +63,82 @@ export default function XiaowenCoach() {
   const [equipment, setEquipment] = useState<CoachEquipment>('any')
   const [focus, setFocus] = useState<CoachFocus>('full-body')
 
+  // 可自由拖拽的位置（未拖拽前默认在右下角，拖拽后记住坐标）
+  const [fabPos, setFabPos] = useState<FabPos | null>(() => readFabPos())
+  const [isDragging, setIsDragging] = useState(false)
+  const dragRef = useRef<{
+    startX: number
+    startY: number
+    originX: number
+    originY: number
+    moved: boolean
+  } | null>(null)
+  const fabRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const onResize = () => {
+      setFabPos((prev) => (prev ? clampFabPos(prev) : null))
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    const rect = fabRef.current?.getBoundingClientRect()
+    const originX = fabPos?.x ?? rect?.left ?? window.innerWidth - 150
+    const originY = fabPos?.y ?? rect?.top ?? window.innerHeight - 130
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      originX,
+      originY,
+      moved: false,
+    }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const state = dragRef.current
+    if (!state) return
+    const dx = e.clientX - state.startX
+    const dy = e.clientY - state.startY
+    if (!state.moved && Math.hypot(dx, dy) > 5) {
+      state.moved = true
+      setIsDragging(true)
+    }
+    if (state.moved) {
+      setFabPos(clampFabPos({ x: state.originX + dx, y: state.originY + dy }))
+    }
+  }
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const state = dragRef.current
+    dragRef.current = null
+    setIsDragging(false)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+    if (state?.moved) {
+      setFabPos((latest) => {
+        if (latest) {
+          try {
+            window.localStorage.setItem(FAB_POS_KEY, JSON.stringify(latest))
+          } catch {
+            // ignore
+          }
+        }
+        return latest
+      })
+      return
+    }
+    setOpen(true)
+  }
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'coach',
-      text: '你好呀，我是小文教练！当前已为你接入「免费模型：GLM-4.6 兜底体验」，可一键配课、分析训练清单或解答常见健身问题。\n💡 提示：如需更智能、更稳定的深度对话体验，建议点击右上角「⚙」自行接入你的 API Key。',
+      text: '你好呀，我是小文教练！当前已为你接入「免费模型：GLM-4.6 兜底体验」，可一键配课、分析训练清单或解答常见健身问题。\n💡 提示：如需更智能、更稳定的深度对话体验，建议点击右上角设置自行接入你的 API Key。',
     },
   ])
 
@@ -94,7 +197,7 @@ export default function XiaowenCoach() {
         role: 'coach',
         text: aiConfig.apiKey
           ? '已保存你的专属 AI 接口配置，现在可以直接和我自由对话啦！'
-          : '已清空 API Key，将继续使用本地智能排课引擎。',
+          : '已清空 API Key，将继续使用免费模型 GLM-4.6 兜底体验。',
       },
     ])
   }
@@ -107,7 +210,6 @@ export default function XiaowenCoach() {
     setMessages((prev) => [...prev, { role: 'user', text }])
 
     if (!aiConfig.apiKey) {
-      // Local smart fallback
       const lower = text.toLowerCase()
       if (lower.includes('清单') || lower.includes('分析')) {
         setMessages((prev) => [...prev, { role: 'coach', text: analyzeCurrentList(selectedExercises) }])
@@ -119,7 +221,7 @@ export default function XiaowenCoach() {
           ...prev,
           {
             role: 'coach',
-            text: `${qaReply}\n\n（当前为免费模型 GLM-4.6 兜底模式，如需更佳体验请点右上角 ⚙ 自行接入 API Key）`,
+            text: `${qaReply}\n\n（当前为免费模型 GLM-4.6 兜底模式，如需更佳体验请点右上角设置自行接入 API Key）`,
           },
         ])
         return
@@ -148,7 +250,7 @@ export default function XiaowenCoach() {
         ...prev,
         {
           role: 'coach',
-          text: `我根据你的需求先用本地引擎配了一套方案：${plan.prescription}\n（如需自由问答，可点右上角「⚙️」绑定你自己的 AI Key）`,
+          text: `我根据你的需求先用免费模型配了一套方案：${plan.prescription}\n（如需自由问答，可点右上角设置绑定你自己的 AI Key）`,
           plan,
         },
       ])
@@ -175,13 +277,18 @@ export default function XiaowenCoach() {
     <div className="xiaowen-root">
       {!open && (
         <button
+          ref={fabRef}
           type="button"
-          className="xiaowen-fab"
-          onClick={() => setOpen(true)}
+          className={'xiaowen-fab' + (isDragging ? ' is-dragging' : '')}
+          style={fabPos ? { left: `${fabPos.x}px`, top: `${fabPos.y}px`, right: 'auto', bottom: 'auto' } : undefined}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          title="点击打开小文教练，按住可自由拖动位置"
           aria-label="打开小文教练"
         >
-          <img src="/xiaowen-avatar.png" alt="小文教练" width={44} height={44} />
-          <span>小文教练</span>
+          <img src="/xiaowen-avatar.png" alt="小文教练" width={42} height={42} draggable={false} />
+          <span className="xiaowen-fab__label">小文教练</span>
         </button>
       )}
 
@@ -198,12 +305,15 @@ export default function XiaowenCoach() {
             <div className="xiaowen-head__actions">
               <button
                 type="button"
-                className="xiaowen-icon-btn"
+                className={'xiaowen-icon-btn' + (showSettings ? ' is-active' : '')}
                 onClick={() => setShowSettings((v) => !v)}
                 title="AI 接口设置 (BYOK)"
                 aria-label="AI 接口设置"
               >
-                ⚙
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
               </button>
               <button
                 type="button"
@@ -211,7 +321,9 @@ export default function XiaowenCoach() {
                 onClick={() => setOpen(false)}
                 aria-label="关闭小文教练"
               >
-                ×
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
             </div>
           </header>
@@ -323,7 +435,7 @@ export default function XiaowenCoach() {
                       className="btn btn--sm btn--cyan"
                       onClick={() => handleApplyPlan(msg.plan!)}
                     >
-                      一键导入并开练
+                      一键导入并跟练
                     </button>
                   </div>
                 )}

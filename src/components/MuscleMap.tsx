@@ -22,17 +22,17 @@ export default function MuscleMap({ data = [], onSelectMuscle, compact = false, 
   }
 
   return (
-    <div className={'muscle-map' + (compact ? ' muscle-map--compact' : '')}>
+    <div className={'muscle-map' + (compact ? ' muscle-map--compact' : '') + (onSelectMuscle ? ' muscle-map--interactive' : '')}>
       <div className="muscle-map__models">
         <div className="muscle-map__side">
           <span className="mono-label">正面 · FRONT</span>
           <Model
             type="anterior"
             data={data}
-            bodyColor="#d9d5cc"
+            bodyColor="#d5d0c5"
             highlightedColors={HIGHLIGHT_PALETTE}
             onClick={handleClick}
-            style={{ width: '100%', maxWidth: compact ? '130px' : '165px', cursor: onSelectMuscle ? 'pointer' : 'default' }}
+            style={{ width: '100%', maxWidth: compact ? '130px' : '165px' }}
           />
         </div>
         <div className="muscle-map__side">
@@ -40,16 +40,16 @@ export default function MuscleMap({ data = [], onSelectMuscle, compact = false, 
           <Model
             type="posterior"
             data={data}
-            bodyColor="#d9d5cc"
+            bodyColor="#d5d0c5"
             highlightedColors={HIGHLIGHT_PALETTE}
             onClick={handleClick}
-            style={{ width: '100%', maxWidth: compact ? '130px' : '165px', cursor: onSelectMuscle ? 'pointer' : 'default' }}
+            style={{ width: '100%', maxWidth: compact ? '130px' : '165px' }}
           />
         </div>
       </div>
       {(selectedHint || caption) && (
         <p className="muscle-map__caption">
-          {selectedHint ? `已点击：${selectedHint}` : caption}
+          {selectedHint ? `已选中：${selectedHint}` : caption}
         </p>
       )}
     </div>

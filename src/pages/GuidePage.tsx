@@ -30,7 +30,7 @@ export default function GuidePage() {
           <p className="guide-answer">{guide.answer}</p>
           <div className="guide-hero__actions">
             <button type="button" className="btn btn--primary btn--sm" onClick={handleImportGuide}>
-              一键导入整套动作到训练舱 ({guide.exercises.length} 个)
+              一键导入跟练计划 ({guide.exercises.length} 个动作)
             </button>
           </div>
         </header>

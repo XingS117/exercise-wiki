@@ -808,3 +808,120 @@
   flex-wrap: wrap;
   gap: 0.3rem;
 }
+
+/* ── 肌群图交互动效、工整图标按钮与全站微交互升级 ── */
+.muscle-map svg polygon {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 180ms var(--ease-out), stroke 180ms var(--ease-out), filter 180ms var(--ease-out), transform 180ms var(--ease-spring);
+}
+.muscle-map svg polygon:hover {
+  fill: #38bdf8 !important;
+  stroke: #0284c7;
+  stroke-width: 1.6px;
+  filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.48));
+  transform: scale(1.03);
+}
+.muscle-map svg polygon:active {
+  transform: scale(0.97);
+}
+
+/* 工整居中的圆形图标按钮（修复字体基线偏移） */
+.xiaowen-icon-btn,
+.training-list__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid oklch(20% 0.012 250 / 0.16);
+  background: #fff;
+  color: var(--color-ink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast), border-color var(--dur-fast);
+}
+.xiaowen-icon-btn:hover,
+.training-list__close:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-ink);
+  transform: scale(1.06);
+}
+.xiaowen-icon-btn:active,
+.training-list__close:active {
+  transform: scale(0.94);
+}
+.xiaowen-icon-btn.is-active {
+  background: var(--color-accent-2-soft);
+  border-color: var(--color-accent-2);
+  color: var(--color-accent-2);
+}
+
+.workout-card__remove,
+.set-del,
+.set-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+.workout-card__remove {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.workout-card__remove:hover {
+  background: var(--color-accent-3-soft);
+  color: var(--color-accent-3);
+  transform: scale(1.08);
+}
+.set-check:hover {
+  border-color: var(--color-ink);
+  transform: scale(1.06);
+}
+
+/* 可自由拖拽的小文教练悬浮球 */
+.xiaowen-fab {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast);
+}
+.xiaowen-fab:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: var(--shadow-card-hover);
+}
+.xiaowen-fab.is-dragging {
+  cursor: grabbing;
+  transform: scale(1.06);
+  box-shadow: var(--shadow-card-hover);
+  transition: none;
+}
+
+/* 全站按钮与卡片微交互质感 */
+.pod-tab,
+.chip-btn,
+.workout-card,
+.template-item,
+.tool-card,
+.orm-cell {
+  transition: transform var(--dur-fast) var(--ease-snappy), box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast), border-color var(--dur-fast);
+}
+.chip-btn:hover,
+.pod-tab:hover:not(.is-active) {
+  transform: translateY(-1px);
+  border-color: var(--color-ink);
+}
+.workout-card:hover,
+.template-item:hover {
+  border-color: oklch(20% 0.012 250 / 0.22);
+  box-shadow: 0 6px 18px -12px oklch(20% 0.012 250 / 0.2);
+}
+.orm-cell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -6px oklch(20% 0.012 250 / 0.18);
+}

@@ -35,7 +35,7 @@ export default function Nav({ mode, onSwitch }: Props) {
             className="nav__pod-btn"
             onClick={() => openDrawer('workout')}
           >
-            训练舱{count > 0 ? ` (${count})` : ''}
+            跟练打卡{count > 0 ? ` (${count})` : ''}
           </button>
           <div className="nav__viewswitch" role="group" aria-label="浏览模式">
             <button
