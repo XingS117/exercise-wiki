@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import exercises from '../data/exercises.json'
 import { getGuide, guidePath } from '../lib/guides.ts'
+import { useTrainingList } from '../lib/trainingListContext'
 import type { Exercise } from '../lib/types.ts'
 
 const exerciseById = new Map((exercises as Exercise[]).map((exercise) => [exercise.id, exercise]))
@@ -8,8 +9,14 @@ const exerciseById = new Map((exercises as Exercise[]).map((exercise) => [exerci
 export default function GuidePage() {
   const { slug = '' } = useParams()
   const guide = getGuide(slug)
+  const { addMany, openDrawer } = useTrainingList()
 
   if (!guide) return <Navigate to="/guides" replace />
+
+  const handleImportGuide = () => {
+    addMany(guide.exercises.map((item) => item.exerciseId), true)
+    openDrawer('workout')
+  }
 
   return (
     <div className="container page-guide">
@@ -21,6 +28,11 @@ export default function GuidePage() {
           <p className="mono-label">TRAINING GUIDE · 更新于 {guide.updatedAt}</p>
           <h1>{guide.title}</h1>
           <p className="guide-answer">{guide.answer}</p>
+          <div className="guide-hero__actions">
+            <button type="button" className="btn btn--primary btn--sm" onClick={handleImportGuide}>
+              一键导入整套动作到训练舱 ({guide.exercises.length} 个)
+            </button>
+          </div>
         </header>
 
         <div className="guide-content">

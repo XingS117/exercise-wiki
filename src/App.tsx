@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import ExercisePage from './pages/ExercisePage'
 import CollectionPage from './pages/CollectionPage'
 import TrainingListPanel from './components/TrainingListPanel'
+import XiaowenCoach from './components/XiaowenCoach'
 import exercises from './data/exercises.json'
 import { getPageTitle, sendPageview } from './lib/analytics'
 import { getCanonicalUrl, getPageDescription } from './lib/seo'
@@ -68,6 +69,7 @@ export default function App() {
         </Routes>
       </main>
       <TrainingListPanel />
+      <XiaowenCoach />
       <Footer />
     </>
   )

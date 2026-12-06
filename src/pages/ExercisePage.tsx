@@ -6,6 +6,9 @@ import ExerciseCard from '../components/ExerciseCard'
 import { publicAsset } from '../lib/assets'
 import { collectionPath } from '../lib/collections'
 import { useTrainingList } from '../lib/trainingListContext'
+import { buildHighlighterData } from '../lib/muscleMap'
+import { getLastExercisePerformance } from '../lib/workoutStore'
+import MuscleMap from '../components/MuscleMap'
 
 const DATA = exercises as Exercise[]
 
@@ -28,8 +31,10 @@ export default function ExercisePage(_props: { mode?: 'grid' | 'gallery' }) {
     .slice(0, 6)
   const substitutes = DATA.filter((e) => e.target === ex.target && e.equipment !== ex.equipment && e.id !== ex.id)
     .slice(0, 4)
-  const { has, toggle } = useTrainingList()
+  const { has, toggle, workoutState, openDrawer } = useTrainingList()
   const inTrainingList = has(ex.id)
+  const lastPerf = getLastExercisePerformance(workoutState.history, ex.id)
+  const muscleMapData = buildHighlighterData([{ exercise: ex, frequency: 1 }], true)
 
   const meta: Array<[string, string]> = [
     ['身体部位', zh(ex.category, CATEGORY_ZH)],
@@ -88,16 +93,39 @@ export default function ExercisePage(_props: { mode?: 'grid' | 'gallery' }) {
               </div>
             )}
           </dl>
-          <button
-            type="button"
-            className={'training-toggle' + (inTrainingList ? ' training-toggle--active' : '')}
-            onClick={() => toggle(ex.id)}
-            aria-pressed={inTrainingList}
-          >
-            {inTrainingList ? '已加入训练清单' : '加入训练清单'}
-          </button>
+          <div className="detail-actions">
+            <button
+              type="button"
+              className={'training-toggle' + (inTrainingList ? ' training-toggle--active' : '')}
+              onClick={() => toggle(ex.id)}
+              aria-pressed={inTrainingList}
+            >
+              {inTrainingList ? '已加入训练清单' : '加入训练清单'}
+            </button>
+            {inTrainingList && (
+              <button
+                type="button"
+                className="btn btn--cyan btn--sm"
+                onClick={() => openDrawer('workout')}
+              >
+                去训练舱打卡
+              </button>
+            )}
+          </div>
+          {lastPerf && (
+            <p className="detail-last-perf">
+              上次训练记录：{lastPerf.bestWeight}kg × {lastPerf.bestReps}（{lastPerf.suggestion}）
+            </p>
+          )}
         </div>
       </section>
+
+      {muscleMapData.length > 0 && (
+        <section className="detail-muscle-map" aria-label="目标肌群图解">
+          <h2 className="section-head">练哪里 · 肌群图解</h2>
+          <MuscleMap data={muscleMapData} compact caption="蓝色高亮区域为该动作主要及协同发力肌群" />
+        </section>
+      )}
 
       <section className="detail-steps" aria-label="分步说明">
         <h2 className="section-head">怎么做</h2>

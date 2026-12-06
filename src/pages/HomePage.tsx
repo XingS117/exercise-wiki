@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Muscle } from 'react-body-highlighter'
 import exercises from '../data/exercises.json'
 import type { Exercise } from '../lib/types'
 import { CATEGORY_ZH, EQUIPMENT_ZH, TARGET_ZH, zh } from '../lib/zh'
@@ -13,6 +14,10 @@ import { COLLECTIONS } from '../lib/collections'
 import { guides } from '../data/guides'
 import { guidePath } from '../lib/guides'
 import { GUIDE_VISUAL_IDS } from '../lib/guideVisuals'
+import { parsePlanFromSearch } from '../lib/planShare'
+import { useTrainingList } from '../lib/trainingListContext'
+import { buildHighlighterData, SVG_MUSCLE_TO_TARGET } from '../lib/muscleMap'
+import MuscleMap from '../components/MuscleMap'
 
 const DATA = exercises as Exercise[]
 
@@ -51,7 +56,17 @@ function computeLayout(vw: number): { cols: number; gap: number } {
   return { cols, gap }
 }
 
+const VALID_ID_SET = new Set(DATA.map((e) => e.id))
+
 export default function HomePage({ mode }: { mode: ViewMode }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { addMany, openDrawer } = useTrainingList()
+  const sharedPlan = useMemo(
+    () => parsePlanFromSearch(location.search, VALID_ID_SET),
+    [location.search],
+  )
+  const [showMuscleMap, setShowMuscleMap] = useState(false)
   // 从 listState 恢复上次浏览状态(从详情返回时)
   const [pendingQ, setPendingQ] = useState(() => listState.qDraft)
   const [submittedQ, setSubmittedQ] = useState(() => listState.q)
@@ -208,6 +223,29 @@ export default function HomePage({ mode }: { mode: ViewMode }) {
 
   const hasFilter = category !== null || equipments.size > 0 || targets.size > 0
   const filterCount = (category ? 1 : 0) + equipments.size + targets.size
+
+  const activeMuscleMapData = useMemo(() => {
+    if (targets.size === 0 && !category) return []
+    const matched = DATA.filter((e) => {
+      if (category && e.category !== category) return false
+      if (targets.size > 0 && !targets.has(e.target)) return false
+      return true
+    }).slice(0, 12)
+    return buildHighlighterData(matched.map((exercise) => ({ exercise, frequency: 1 })), false)
+  }, [category, targets])
+
+  const handleMuscleSelect = (muscle: Muscle) => {
+    const mapped = SVG_MUSCLE_TO_TARGET[muscle]
+    if (!mapped) return
+    clearQuery()
+    if (mapped.target) {
+      setCategory(null)
+      setTargets(new Set([mapped.target]))
+    } else if (mapped.category) {
+      setTargets(new Set())
+      setCategory(mapped.category)
+    }
+  }
   const hasDraft = pendingQ.trim().length > 0 && pendingQ !== submittedQ
   const hasQuery = submittedQ.trim().length > 0
   const clearAll = () => {
@@ -379,11 +417,66 @@ export default function HomePage({ mode }: { mode: ViewMode }) {
         </div>
       </section>
 
+      {sharedPlan && (
+        <div className="shared-plan-banner" role="region" aria-label="好友分享的训练计划">
+          <div>
+            <p className="mono-label">SHARED WORKOUT PLAN</p>
+            <strong>{sharedPlan.name ? `好友分享计划「${sharedPlan.name}」` : '收到一份分享训练计划'} · 共 {sharedPlan.ids.length} 个动作</strong>
+          </div>
+          <div className="shared-plan-banner__actions">
+            <button
+              type="button"
+              className="btn btn--sm btn--primary"
+              onClick={() => {
+                addMany(sharedPlan.ids, true)
+                openDrawer('workout')
+                navigate('/', { replace: true })
+              }}
+            >
+              一键导入并开练
+            </button>
+            <button
+              type="button"
+              className="btn btn--sm btn--soft"
+              onClick={() => navigate('/', { replace: true })}
+            >
+              忽略
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Filters:桌面内联展示;移动端收进右侧抽屉 */}
       <div className="browse-links-pair">
         <CollectionLinks title="按身体部位探索" items={bodyBrowseLinks} />
         <CollectionLinks title="按常用器械探索" items={equipmentBrowseLinks} />
       </div>
+
+      <section className="muscle-picker-bar">
+        <div className="muscle-picker-bar__head">
+          <div>
+            <p className="mono-label">INTERACTIVE BODY MAP</p>
+            <h3>人体肌群图选动作</h3>
+          </div>
+          <button
+            type="button"
+            className="btn btn--sm btn--soft"
+            onClick={() => setShowMuscleMap((v) => !v)}
+            aria-expanded={showMuscleMap}
+          >
+            {showMuscleMap ? '收起人体图' : '点人体部位筛选'}
+          </button>
+        </div>
+        {showMuscleMap && (
+          <div className="muscle-picker-bar__body">
+            <MuscleMap
+              data={activeMuscleMapData}
+              onSelectMuscle={handleMuscleSelect}
+              caption="点击人体正面或背面任意肌群，立即筛选对应训练动作"
+            />
+          </div>
+        )}
+      </section>
       <section className="guide-promo" aria-labelledby="guide-promo-title">
         <div className="guide-promo__head">
           <div>

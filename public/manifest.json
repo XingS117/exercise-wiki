@@ -1,0 +1,22 @@
+{
+  "name": "动作百科 · 随身健身训练舱",
+  "short_name": "动作百科",
+  "description": "1324 个健身动作图解库 + 随身跟练打卡、肌群热力图、杠铃配重与小文教练",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3eb",
+  "theme_color": "#f6f3eb",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/xiaowen-avatar.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

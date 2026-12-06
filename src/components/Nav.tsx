@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { useTrainingList } from '../lib/trainingListContext'
 import type { ViewMode } from '../lib/useViewMode'
 
 interface Props {
@@ -7,6 +8,8 @@ interface Props {
 }
 
 export default function Nav({ mode, onSwitch }: Props) {
+  const { count, openDrawer } = useTrainingList()
+
   return (
     <header className="nav">
       <div className="container nav__inner">
@@ -24,6 +27,16 @@ export default function Nav({ mode, onSwitch }: Props) {
           <NavLink to="/" end className={({ isActive }) => 'nav__link' + (isActive ? ' active' : '')}>
             全部动作
           </NavLink>
+          <NavLink to="/guides" className={({ isActive }) => 'nav__link' + (isActive ? ' active' : '')}>
+            训练专题
+          </NavLink>
+          <button
+            type="button"
+            className="nav__pod-btn"
+            onClick={() => openDrawer('workout')}
+          >
+            训练舱{count > 0 ? ` (${count})` : ''}
+          </button>
           <div className="nav__viewswitch" role="group" aria-label="浏览模式">
             <button
               className={'viewswitch-btn' + (mode === 'grid' ? ' is-active' : '')}
