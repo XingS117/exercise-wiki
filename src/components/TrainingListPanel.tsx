@@ -59,6 +59,7 @@ export default function TrainingListPanel() {
   const [templateName, setTemplateName] = useState('')
   const [toast, setToast] = useState<string | null>(null)
   const [exitConfirmMode, setExitConfirmMode] = useState<'none' | 'close-drawer' | 'leave-page'>('none')
+  const [metronomeOn, setMetronomeOn] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const selected = useMemo(
@@ -70,7 +71,45 @@ export default function TrainingListPanel() {
     () => ids.reduce((sum, id) => sum + getSets(id).filter((s) => s.done).length, 0),
     [ids, workoutState.setsByExercise],
   )
+  const totalPlannedSets = useMemo(
+    () => ids.reduce((sum, id) => sum + getSets(id).length, 0),
+    [ids, workoutState.setsByExercise],
+  )
+  const nextSessionNumber = workoutState.history.length + 1
   const isWorkoutActive = workoutStartedAt !== null || doneSetsCount > 0 || restRemaining > 0
+
+  // 可选动感训练节拍器（128 BPM，纯 Web Audio 合成，零版权与零带宽占用，默认关闭）
+  useEffect(() => {
+    if (!metronomeOn) return
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+    const ctx = new AudioCtx()
+    let beat = 0
+    const intervalMs = Math.round((60 / 128) * 1000)
+    const timer = window.setInterval(() => {
+      try {
+        const now = ctx.currentTime
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        const accent = beat % 4 === 0
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(accent ? 660 : 440, now)
+        gain.gain.setValueAtTime(accent ? 0.08 : 0.04, now)
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06)
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.start(now)
+        osc.stop(now + 0.07)
+        beat += 1
+      } catch {
+        // ignore audio errors
+      }
+    }, intervalMs)
+    return () => {
+      window.clearInterval(timer)
+      void ctx.close()
+    }
+  }, [metronomeOn])
 
   // 防止关闭标签页 / 刷新 / 误滑动退出丢失正在进行的训练
   useEffect(() => {
@@ -160,6 +199,7 @@ export default function TrainingListPanel() {
     }
     setWorkoutStartedAt(null)
     setElapsedSec(0)
+    setMetronomeOn(false)
     setToast(`已记录「${session.title}」：${session.totalSets} 组，总容量 ${session.totalVolume} kg`)
     setActiveTab('stats')
   }
@@ -358,11 +398,60 @@ export default function TrainingListPanel() {
                           {sec}s
                         </button>
                       ))}
-                      {workoutStartedAt !== null && (
-                        <span className="pod-clock">{formatClock(elapsedSec)}</span>
-                      )}
+                      <button
+                        type="button"
+                        className={'chip-btn metronome-btn' + (metronomeOn ? ' is-active' : '')}
+                        onClick={() => setMetronomeOn((v) => !v)}
+                        title="可选：开启 128 BPM 训练节拍器，不与音乐 App 冲突"
+                        aria-pressed={metronomeOn}
+                      >
+                        {metronomeOn ? '节拍器 128BPM 开' : '节拍器'}
+                      </button>
                     </div>
                   </div>
+
+                  {selected.length > 0 && (
+                    <div className={'workout-status-bar' + (workoutStartedAt !== null ? ' is-running' : '')}>
+                      <div className="workout-status-bar__top">
+                        <div>
+                          <span className="mono-label">
+                            {workoutStartedAt !== null
+                              ? `训练进行中 · 第 ${nextSessionNumber} 次`
+                              : `第 ${nextSessionNumber} 次训练 · 共 ${selected.length} 动作 ${totalPlannedSets} 组`}
+                          </span>
+                          <strong className="workout-status-bar__timer">
+                            {workoutStartedAt !== null ? `已练 ${formatClock(elapsedSec)}` : '准备就绪'}
+                          </strong>
+                        </div>
+                        {workoutStartedAt === null ? (
+                          <button
+                            type="button"
+                            className="btn btn--sm btn--primary"
+                            onClick={() => setWorkoutStartedAt(Date.now())}
+                          >
+                            ▶ 开始本次训练
+                          </button>
+                        ) : (
+                          <span className="workout-status-bar__pct">
+                            已打卡 {doneSetsCount}/{totalPlannedSets} 组
+                          </span>
+                        )}
+                      </div>
+                      {workoutStartedAt !== null && totalPlannedSets > 0 && (
+                        <div className="workout-progress-track" aria-hidden="true">
+                          <div
+                            className="workout-progress-fill"
+                            style={{ width: `${Math.round((doneSetsCount / totalPlannedSets) * 100)}%` }}
+                          />
+                        </div>
+                      )}
+                      {workoutStartedAt === null && doneSetsCount === 0 && (
+                        <p className="workout-onboard-tip">
+                          输入重量与次数，点右侧 ✓ 打卡即可自动开始组间休息计时；记录保存在本机浏览器中。
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {selected.length === 0 ? (
                     <div className="pod-empty">

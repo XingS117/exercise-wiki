@@ -925,3 +925,61 @@
   transform: translateY(-1px);
   box-shadow: 0 4px 10px -6px oklch(20% 0.012 250 / 0.18);
 }
+
+/* ── 开始训练状态栏、打卡进度条与轻量节拍器 ── */
+.workout-status-bar {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-input);
+  background: var(--color-paper-2);
+  border: 1.5px solid oklch(20% 0.012 250 / 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.workout-status-bar.is-running {
+  background: var(--color-mint-soft);
+  border-color: var(--color-mint);
+}
+.workout-status-bar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.workout-status-bar__timer {
+  display: block;
+  font-size: var(--text-md);
+  font-family: var(--font-mono);
+  margin-top: 0.1rem;
+}
+.workout-status-bar__pct {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-ink);
+  background: #fff;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: var(--rule-hairline);
+}
+.workout-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: oklch(20% 0.012 250 / 0.12);
+  overflow: hidden;
+}
+.workout-progress-fill {
+  height: 100%;
+  background: var(--color-ink);
+  transition: width 260ms var(--ease-out);
+}
+.workout-onboard-tip {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--color-ink-2);
+  line-height: 1.45;
+}
+.metronome-btn {
+  margin-left: auto;
+}

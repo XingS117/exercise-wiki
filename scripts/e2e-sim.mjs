@@ -58,7 +58,9 @@ try {
     await page.getByRole('button', { name: /一键导入跟练计划/ }).click()
     await page.locator('.training-list__panel').waitFor({ state: 'visible' })
 
-    // 4. 打卡一组触发组间休息倒计时
+    // 4. 点击开始本次训练并打卡一组触发组间休息倒计时
+    await page.getByRole('button', { name: /开始本次训练/ }).click()
+    await page.locator('.workout-status-bar.is-running').waitFor({ state: 'visible' })
     await page.locator('.set-check').first().click()
     await page.locator('.rest-banner').waitFor({ state: 'visible' })
 
